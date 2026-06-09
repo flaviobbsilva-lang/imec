@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IMEC SCORE</title>
+<style>
+  :root{
+    --paper:#F6F4EF; --paper-2:#EDE9DF; --card:#fff; --line:#E2DDD2;
+    --ink:#22282A; --soft:#646E6A;
+    --green:#1F5D52; --green-deep:#163F38; --green-soft:#E6EFEC; --gold:#B8956A; --gold-soft:#F3EADC;
+    --ok:#2E7D5B; --warn:#C98A2B; --alert:#B24A4A;
+    --radius:16px; --shadow:0 1px 3px rgba(22,63,56,.06),0 12px 30px rgba(22,63,56,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+    font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  .wrap{max-width:860px;margin:0 auto;padding:22px 18px 90px}
+
+  header.app{display:flex;align-items:center;gap:13px;padding:14px 0 18px;border-bottom:2px solid var(--green);margin-bottom:22px}
+  .logo{width:42px;height:42px;border-radius:12px;flex:0 0 auto;background:linear-gradient(135deg,#2E7D6B,var(--green-deep));position:relative}
+  .logo::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--gold);top:9px;left:9px}
+  header.app h1{font-size:1.15rem;margin:0;font-weight:700;color:var(--green-deep);letter-spacing:.3px;flex:1}
+  header.app p{margin:1px 0 0;color:var(--soft);font-size:.82rem}
+
+  .eyebrow{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px}
+  h2.section{font-size:1.3rem;margin:0 0 4px;font-weight:700;color:var(--green-deep)}
+  .lead{color:var(--soft);margin:0 0 20px;font-size:.96rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 3px;font-size:1.05rem;color:var(--green-deep);font-weight:650}
+  .card .hint{color:var(--soft);font-size:.84rem;margin:0 0 14px}
+
+  label.field{display:block;margin:0 0 13px}
+  label.field span{display:block;font-size:.8rem;color:var(--soft);margin-bottom:5px;font-weight:600}
+  input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--paper);
+    border:1.5px solid var(--line);border-radius:11px;padding:12px 13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+
+  /* item 0-10 */
+  .sitem{padding:13px 0;border-top:1px solid var(--line)}
+  .sitem:first-child{border-top:0;padding-top:2px}
+  .sitem .stext{font-size:.96rem;margin:0 0 9px}
+  .srow{display:flex;align-items:center;gap:14px}
+  .srow input[type=range]{flex:1;accent-color:var(--green);height:34px}
+  .srow .sval{font-size:1.4rem;font-weight:750;color:var(--green-deep);min-width:34px;text-align:center}
+  .scap{display:flex;justify-content:space-between;font-size:.7rem;color:var(--soft);margin-top:-2px}
+
+  /* likert / opções */
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{flex:1 1 auto;min-width:90px;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;
+    border:1.5px solid var(--line);background:var(--paper);border-radius:11px;padding:7px 11px;cursor:pointer;font-size:.88rem;user-select:none}
+  .opt:hover{border-color:var(--green)}
+  .opt.sel{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .opt.sel.flagged{background:var(--alert);border-color:var(--alert)}
+  .q{padding:14px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:0;padding-top:2px}
+  .q .qtext{font-size:.96rem;margin:0 0 10px}.q .qnum{color:var(--gold);font-weight:700;margin-right:7px}
+
+  .btn{font:inherit;font-weight:600;cursor:pointer;border-radius:12px;border:1.5px solid transparent;padding:13px 20px;min-height:50px}
+  .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{filter:brightness(1.08)}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-ghost{background:#fff;color:var(--green);border-color:var(--green)}
+  .footbar{position:sticky;bottom:0;background:linear-gradient(to top,var(--paper) 72%,rgba(246,244,239,0));padding:16px 0 4px;margin-top:6px;display:flex;gap:11px;flex-wrap:wrap}
+  input:focus,select:focus,button:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+
+  .modbadge{float:right;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--paper-2);color:var(--soft)}
+  .modbadge.warn{background:var(--gold-soft);color:#8a6326}
+  .modbadge.alert{background:#F6E3E3;color:#9c2b2b}
+
+  /* resultado */
+  .indexcard{text-align:center;padding:26px 18px}
+  .zonebig{font-size:2.6rem;font-weight:800;line-height:1}
+  .zonelabel{display:inline-block;margin-top:8px;padding:5px 16px;border-radius:999px;font-weight:700;font-size:.9rem}
+  .gauge{height:14px;border-radius:999px;margin:18px 0 6px;overflow:hidden;
+    background:linear-gradient(90deg,#2E7D5B,#7FAE4D,#C9B23C,#C98A2B,#B24A4A)}
+  .gauge .mark{height:100%;width:3px;background:#163F38;position:relative;left:0;box-shadow:0 0 0 2px #fff}
+  .provisional{font-size:.78rem;color:var(--soft);margin-top:10px;font-style:italic}
+
+  .dom{padding:11px 0;border-top:1px solid var(--line)}.dom:first-child{border-top:0}
+  .dom .dhead{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:6px}
+  .bar{height:9px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7FAE4D,var(--green))}
+  .bar>i.warn{background:linear-gradient(90deg,var(--gold),#C98A2B)}
+  .bar>i.alert{background:linear-gradient(90deg,#C98A2B,var(--alert))}
+
+  .scaleline{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:.94rem}
+  .scaleline:first-child{border-top:0}
+  .band{padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:700}
+  .band.ok{background:var(--green-soft);color:var(--ok)} .band.warn{background:var(--gold-soft);color:#8a6326} .band.alert{background:#F6E3E3;color:#9c2b2b}
+
+  .flagbox{background:#F6E3E3;border:1px solid #E7B7B7;color:#7d2f2f;border-radius:12px;padding:13px 15px;margin:12px 0 0;font-size:.9rem}
+  .flagbox strong{color:#9c2b2b}
+
+  .workup{columns:2;column-gap:24px}
+  @media(max-width:560px){.workup{columns:1}}
+  .workup h4{color:var(--green-deep);font-size:.92rem;margin:0 0 6px;break-after:avoid}
+  .workup ul{margin:0 0 14px;padding-left:18px;break-inside:avoid}
+  .workup li{font-size:.88rem;margin:3px 0}
+
+  .rec{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:11px 0}
+  .rec:first-child{border-top:0}.rec small{color:var(--soft)}
+  .linkbtn{background:none;border:0;color:var(--green);cursor:pointer;font:inherit;text-decoration:underline;padding:4px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--green-deep);color:#fff;padding:12px 20px;border-radius:12px;font-size:.9rem;z-index:50;box-shadow:var(--shadow)}
+  .hidden{display:none!important}
+
+  @media print{body{background:#fff;font-size:12pt}.footbar,.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}.wrap{padding:0;max-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="logo" aria-hidden="true"></div>
+    <div style="flex:1">
+      <h1>IMEC SCORE</h1>
+      <p>Avaliação integral de saúde, performance e longevidade</p>
+    </div>
+  </header>
+
+  <!-- INÍCIO -->
+  <section id="screen-start">
+    <div class="eyebrow">Nova avaliação</div>
+    <h2 class="section">Identificação</h2>
+    <p class="lead">Os dados ficam apenas neste dispositivo até você exportar.</p>
+    <div class="card">
+      <div class="grid2">
+        <label class="field"><span>Nome ou iniciais</span><input id="pNome" type="text" placeholder="Ex.: M. A. S."></label>
+        <label class="field"><span>Código / prontuário</span><input id="pId" type="text" placeholder="Opcional"></label>
+        <label class="field"><span>Idade</span><input id="pIdade" type="number" min="0" max="120" placeholder="anos"></label>
+        <label class="field"><span>Sexo biológico</span>
+          <select id="pSexo"><option value="">Selecione</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+        </label>
+      </div>
+      <p class="hint" style="margin:6px 0 0">O sexo define os módulos hormonais (ADAM para homens, MRS para mulheres).</p>
+    </div>
+    <div class="footbar no-print">
+      <button class="btn btn-primary" id="btnStart">Iniciar</button>
+      <button class="btn btn-ghost" id="btnGoSaved">Registros salvos</button>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO -->
+  <section id="screen-form" class="hidden">
+    <div class="eyebrow" id="formEyebrow"></div>
+    <h2 class="section">Questionário IMEC SCORE</h2>
+    <p class="lead">Para cada item, deslize de 0 (ausente) a 10 (muito intenso). As escalas no fim usam botões.</p>
+    <div id="formBody"></div>
+    <div class="footbar no-print">
+      <button class="btn btn-primary" id="btnScore">Calcular resultado</button>
+      <button class="btn btn-ghost" id="btnBackStart">Voltar</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="screen-result" class="hidden">
+    <div class="eyebrow">Resultado</div>
+    <h2 class="section" id="resTitle"></h2>
+    <p class="lead" id="resSub"></p>
+    <div id="resBody"></div>
+    <div class="footbar no-print">
+      <button class="btn btn-primary" id="btnSave">Salvar</button>
+      <button class="btn btn-gold" id="btnPrint">Imprimir / PDF</button>
+      <button class="btn btn-ghost" id="btnEdit">Editar</button>
+      <button class="btn btn-ghost" id="btnNew">Nova avaliação</button>
+    </div>
+  </section>
+
+  <!-- SALVOS -->
+  <section id="screen-saved" class="hidden">
+    <div class="eyebrow">Banco local</div>
+    <h2 class="section">Registros salvos</h2>
+    <p class="lead">Exporte para CSV (planilha/R) ou JSON (detalhe completo).</p>
+    <div class="card"><div class="footbar no-print" style="position:static;margin:0;padding:0">
+      <button class="btn btn-primary" id="btnCsv">Exportar CSV</button>
+      <button class="btn btn-gold" id="btnJson">Exportar JSON</button>
+      <button class="btn btn-ghost" id="btnClear">Limpar tudo</button>
+      <button class="btn btn-ghost" id="btnBack2">Início</button>
+    </div></div>
+    <div class="card"><div id="savedList"></div></div>
+  </section>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+const $ = s=>document.querySelector(s);
+const KEY="imec_score_v1";
+
+/* ---------- legendas 0-10 ---------- */
+const CAP10=["ausente","","leve","","","moderado","","","intenso","","muito intenso"];
+
+/* ---------- 10 domínios (item = burden, maior = pior) ---------- */
+const DOMINIOS=[
+ {id:"d1",nome:"1. Energia e vitalidade",
+  itens:["Falta de energia ao longo do dia","Não acordar descansado","Fadiga ou cansaço frequente","Queda de produtividade","Dependência de café ou estimulantes"],
+  lab:["Hemograma","Ferritina","Vitamina B12","Vitamina D","TSH e T4 livre","Testosterona ou estradiol","Cortisol"]},
+ {id:"d2",nome:"2. Sono",
+  itens:["Dificuldade para iniciar o sono","Despertares na madrugada","Ronco","Sonolência diurna","Sono não reparador"],
+  lab:["Cortisol","Magnésio","Vitamina D"], enc:["Polissonografia"]},
+ {id:"d3",nome:"3. Humor e estresse",
+  itens:["Ansiedade","Irritabilidade","Desânimo","Sobrecarga emocional","Falta de prazer nas atividades"],
+  lab:["Vitamina B12","Folato","Vitamina D","Homocisteína"]},
+ {id:"d4",nome:"4. Cognição",
+  itens:["Esquecimentos frequentes","Dificuldade de concentração","Névoa mental","Lentidão de raciocínio","Queda de memória recente"],
+  lab:["Vitamina B12","Homocisteína","Perfil tireoidiano","APOE"], enc:["Avaliação cognitiva (MoCA) em consulta","RM cerebral em casos selecionados"]},
+ {id:"d5",nome:"5. Metabolismo e peso",
+  itens:["Facilidade para ganhar peso","Dificuldade para emagrecer","Fome exagerada","Vontade frequente de doces","Ganho de gordura abdominal"],
+  lab:["Glicemia","Insulina","HbA1c","HOMA-IR","Perfil lipídico"], img:["USG abdominal"]},
+ {id:"d6",nome:"6. Sistema digestivo",
+  itens:["Distensão abdominal","Gases excessivos","Refluxo","Constipação","Diarreia frequente"],
+  lab:["Função hepática (TGO, TGP, GGT)","Calprotectina fecal"], img:["USG abdominal"], enc:["Pesquisa de intolerâncias em casos específicos"]},
+ {id:"d7",nome:"7. Dor e inflamação",
+  itens:["Dores articulares","Rigidez matinal","Dor muscular","Cefaleias frequentes","Limitação física"],
+  lab:["PCR ultrassensível","VHS","Vitamina D","FAN","FR em casos selecionados"]},
+ {id:"d8",nome:"8. Performance física e sarcopenia",
+  itens:["Perda de massa muscular","Redução da força","Cansaço aos esforços","Sedentarismo","Quedas ou desequilíbrio"],
+  lab:["IGF-1","Vitamina D","Testosterona"], img:["DEXA","Bioimpedância"]},
+ {id:"d9",nome:"9. Hormônios e sexualidade",
+  itensM:["Queda da libido","Disfunção erétil","Redução da força","Sonolência e fadiga","Perda de massa muscular"],
+  itensF:["Fogachos","Alterações do humor","Queda da libido","Ressecamento vaginal","Insônia"],
+  lab:["Testosterona total e livre","SHBG","LH","FSH","Estradiol","Progesterona","DHEA-S"]},
+];
+
+/* módulo 10: fatores de risco Sim/Não */
+const RISCO={id:"d10",nome:"10. Risco cardiovascular e longevidade",
+  itens:["Hipertensão arterial","Diabetes","Tabagismo","História familiar de infarto precoce","Sedentarismo"],
+  lab:["ApoB","Lp(a)","PCR ultrassensível"], img:["Escore de cálcio coronariano","Ecocardiograma","Teste ergométrico","Doppler de carótidas"]};
+
+/* ---------- escalas validadas ---------- */
+const FREQ4=[{label:"Nenhuma vez",v:0},{label:"Vários dias",v:1},{label:"Mais da metade",v:2},{label:"Quase todos os dias",v:3}];
+const PHQ9={id:"phq9",nome:"PHQ-9 (humor)",opts:FREQ4,flagItem:8,
+  prompt:"Nas últimas 2 semanas, com que frequência foi incomodado por:",
+  itens:["Pouco interesse ou prazer em fazer as coisas","Sentir-se para baixo, deprimido ou sem esperança","Dificuldade para dormir ou dormir demais","Cansaço ou pouca energia","Falta de apetite ou comer demais","Sentir-se mal consigo mesmo ou um fracasso","Dificuldade de concentração","Lentidão ou agitação percebida por outros","Pensar que seria melhor estar morto ou em se ferir"],
+  band(s){if(s<=4)return["ok","Mínima"];if(s<=9)return["warn","Leve"];if(s<=14)return["warn","Moderada"];if(s<=19)return["alert","Mod. grave"];return["alert","Grave"];},max:27};
+const GAD7={id:"gad7",nome:"GAD-7 (ansiedade)",opts:FREQ4,
+  prompt:"Nas últimas 2 semanas, com que frequência foi incomodado por:",
+  itens:["Nervoso, ansioso ou tenso","Não conseguir controlar as preocupações","Preocupar-se demais com diversas coisas","Dificuldade para relaxar","Agitação que dificulta ficar parado","Facilmente aborrecido ou irritado","Medo de que algo terrível aconteça"],
+  band(s){if(s<=4)return["ok","Mínima"];if(s<=9)return["warn","Leve"];if(s<=14)return["warn","Moderada"];return["alert","Grave"];},max:21};
+const EPW_OPTS=[{label:"Nunca",v:0},{label:"Pequena",v:1},{label:"Moderada",v:2},{label:"Alta",v:3}];
+const EPWORTH={id:"epworth",nome:"Epworth (sonolência)",opts:EPW_OPTS,
+  prompt:"Qual a chance de cochilar nas situações abaixo?",
+  itens:["Sentado lendo","Vendo televisão","Sentado parado em local público","Como passageiro em carro por 1h","Deitado para descansar à tarde","Sentado conversando","Sentado após o almoço sem álcool","No carro parado no trânsito"],
+  band(s){if(s<=10)return["ok","Dentro do esperado"];if(s<=15)return["warn","Sonolência excessiva"];return["alert","Sonolência excessiva grave"];},max:24};
+const SARC_OPTS=[{label:"Nenhuma",v:0},{label:"Alguma",v:1},{label:"Muita / não consigo",v:2}];
+const SARCF={id:"sarcf",nome:"SARC-F (sarcopenia)",opts:SARC_OPTS,
+  prompt:"Qual a dificuldade para:",
+  itens:["Levantar e carregar 4,5 kg","Atravessar um cômodo caminhando","Levantar da cama ou cadeira","Subir um lance de escada","Quedas no último ano"],
+  band(s){if(s<=3)return["ok","Baixo risco"];return["alert","Sugestivo de sarcopenia"];},max:10};
+const ADAM_OPTS=[{label:"Não",v:0},{label:"Sim",v:1}];
+const ADAM={id:"adam",nome:"ADAM (andropausa)",opts:ADAM_OPTS,sexo:"M",
+  prompt:"Responda Sim ou Não:",
+  itens:["Diminuição da libido","Falta de energia","Diminuição de força ou resistência","Perda de altura","Menos prazer na vida","Tristeza ou mau humor","Ereções menos fortes","Queda no desempenho esportivo","Sonolência após o jantar","Piora no desempenho no trabalho"],
+  band(resp){const pos=(resp[0]===1||resp[6]===1)||resp.reduce((a,b)=>a+(b||0),0)>=3;return pos?["alert","Positivo"]:["ok","Negativo"];},custom:true};
+const MRS_OPTS=[{label:"Nenhum",v:0},{label:"Leve",v:1},{label:"Moderado",v:2},{label:"Intenso",v:3},{label:"Muito intenso",v:4}];
+const MRS={id:"mrs",nome:"MRS (menopausa)",opts:MRS_OPTS,sexo:"F",
+  prompt:"Intensidade dos sintomas atualmente:",
+  itens:["Fogachos e sudorese","Desconforto cardíaco","Dificuldade para dormir","Humor depressivo","Irritabilidade","Ansiedade","Cansaço físico e mental","Problemas sexuais","Problemas urinários","Ressecamento vaginal","Desconforto articular e muscular"],
+  band(s){if(s<=4)return["ok","Pouco ou nenhum"];if(s<=8)return["warn","Leve"];if(s<=16)return["warn","Moderado"];return["alert","Grave"];},max:44};
+
+/* ---------- estado ---------- */
+let state={paciente:{},resp:{}};
+const screens=["start","form","result","saved"];
+function show(n){screens.forEach(s=>$("#screen-"+s).classList.toggle("hidden",s!==n));window.scrollTo(0,0);}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),2100);}
+function draftSave(){try{localStorage.setItem(KEY+"_draft",JSON.stringify(state));}catch(e){}}
+function getRecs(){try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}}
+function setRecs(a){localStorage.setItem(KEY,JSON.stringify(a));}
+
+/* escalas conforme sexo */
+function scalesFor(sexo){
+  const base=[PHQ9,GAD7,EPWORTH,SARCF];
+  if(sexo==="M")base.push(ADAM); else if(sexo==="F")base.push(MRS);
+  return base;
+}
+
+/* ---------- início ---------- */
+$("#btnStart").addEventListener("click",()=>{
+  if(!$("#pNome").value.trim()){toast("Informe nome ou iniciais.");return;}
+  if(!$("#pSexo").value){toast("Selecione o sexo biológico.");return;}
+  state.paciente={nome:$("#pNome").value.trim(),id:$("#pId").value.trim(),idade:$("#pIdade").value,sexo:$("#pSexo").value,data:new Date().toISOString().slice(0,10)};
+  state.resp={};
+  buildForm();show("form");
+});
+$("#btnGoSaved").addEventListener("click",()=>{renderSaved();show("saved");});
+$("#btnBackStart").addEventListener("click",()=>show("start"));
+$("#btnBack2").addEventListener("click",()=>show("start"));
+
+/* ---------- formulário ---------- */
+function domItens(d){ if(d.id==="d9") return state.paciente.sexo==="F"? d.itensF : d.itensM; return d.itens; }
+function ensure(id,len){ if(!state.resp[id]) state.resp[id]=new Array(len).fill(0); }
+
+function buildForm(){
+  $("#formEyebrow").textContent=state.paciente.nome+" · "+(state.paciente.sexo==="F"?"feminino":"masculino")+(state.paciente.idade?" · "+state.paciente.idade+" anos":"");
+  const body=$("#formBody");body.innerHTML="";
+  DOMINIOS.forEach(d=>body.appendChild(domCard(d)));
+  body.appendChild(riscoCard());
+  scalesFor(state.paciente.sexo).forEach(sc=>body.appendChild(scaleCard(sc)));
+}
+
+function domCard(d){
+  const itens=domItens(d); ensure(d.id,itens.length);
+  const card=document.createElement("div");card.className="card";
+  card.innerHTML=`<h3>${d.nome}</h3>`;
+  itens.forEach((txt,i)=>{
+    const it=document.createElement("div");it.className="sitem";
+    it.innerHTML=`<p class="stext">${txt}</p>`;
+    const row=document.createElement("div");row.className="srow";
+    const r=document.createElement("input");r.type="range";r.min=0;r.max=10;r.step=1;r.value=state.resp[d.id][i];
+    const v=document.createElement("div");v.className="sval";v.textContent=r.value;
+    r.addEventListener("input",()=>{v.textContent=r.value;state.resp[d.id][i]=+r.value;draftSave();});
+    row.appendChild(r);row.appendChild(v);
+    const cap=document.createElement("div");cap.className="scap";cap.innerHTML="<span>0 ausente</span><span>10 muito intenso</span>";
+    it.appendChild(row);it.appendChild(cap);card.appendChild(it);
+  });
+  return card;
+}
+
+function riscoCard(){
+  ensure(RISCO.id,RISCO.itens.length);
+  const card=document.createElement("div");card.className="card";
+  card.innerHTML=`<h3>${RISCO.nome}</h3><p class="hint">Marque os fatores presentes.</p>`;
+  RISCO.itens.forEach((txt,i)=>{
+    const q=document.createElement("div");q.className="q";
+    q.innerHTML=`<p class="qtext">${txt}</p>`;
+    const opts=document.createElement("div");opts.className="opts";
+    [{label:"Não",v:0},{label:"Sim",v:1}].forEach(o=>{
+      const b=document.createElement("div");b.className="opt";b.textContent=o.label;b.tabIndex=0;b.setAttribute("role","button");
+      const pick=()=>{state.resp[RISCO.id][i]=o.v;[...opts.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");draftSave();};
+      b.addEventListener("click",pick);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+      if(state.resp[RISCO.id][i]===o.v && (o.v===1||state.resp[RISCO.id][i]===0&&o.v===0)) {} // sem pré-seleção forçada
+      opts.appendChild(b);
+    });
+    q.appendChild(opts);card.appendChild(q);
+  });
+  return card;
+}
+
+function scaleCard(sc){
+  ensure(sc.id,sc.itens.length);
+  const card=document.createElement("div");card.className="card";card.dataset.scale=sc.id;
+  card.innerHTML=`<div class="eyebrow">Escala validada</div><h3>${sc.nome}</h3><p class="hint">${sc.prompt}</p>`;
+  sc.itens.forEach((txt,i)=>{
+    const q=document.createElement("div");q.className="q";
+    q.innerHTML=`<p class="qtext"><span class="qnum">${i+1}</span>${txt}</p>`;
+    const opts=document.createElement("div");opts.className="opts";
+    sc.opts.forEach(o=>{
+      const b=document.createElement("div");b.className="opt";b.textContent=o.label;b.tabIndex=0;b.setAttribute("role","button");
+      const isFlag=sc.flagItem===i&&o.v>0;
+      const pick=()=>{state.resp[sc.id][i]=o.v;[...opts.children].forEach(c=>c.classList.remove("sel","flagged"));b.classList.add("sel");if(isFlag)b.classList.add("flagged");draftSave();};
+      b.addEventListener("click",pick);b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+      opts.appendChild(b);
+    });
+    q.appendChild(opts);card.appendChild(q);
+  });
+  return card;
+}
+
+/* ---------- cálculo ---------- */
+function domScore(d){ const arr=state.resp[d.id]||[]; const sum=arr.reduce((a,b)=>a+(b||0),0); const max=arr.length*10; const mean=arr.length?sum/arr.length:0; return {sum,max,mean,flag: mean>=6?"alert":(mean>=3?"warn":"ok")}; }
+
+function computeWorkup(){
+  const lab=new Set(),img=new Set(),enc=new Set();
+  const addAll=(d,bucket)=>{ (d.lab||[]).forEach(x=>lab.add(x)); (d.img||[]).forEach(x=>img.add(x)); (d.enc||[]).forEach(x=>enc.add(x)); };
+  // domínios sinalizados
+  DOMINIOS.forEach(d=>{ if(domScore(d).flag!=="ok") addAll(d); });
+  // risco cardiovascular: qualquer fator
+  const riscoN=(state.resp[RISCO.id]||[]).reduce((a,b)=>a+(b||0),0);
+  if(riscoN>=1) addAll(RISCO);
+  // escalas
+  const sc=scalesFor(state.paciente.sexo);
+  sc.forEach(s=>{
+    const arr=state.resp[s.id]||[]; const sum=arr.reduce((a,b)=>a+(b||0),0);
+    if(s.id==="epworth"&&sum>=11) enc.add("Polissonografia");
+    if(s.id==="sarcf"&&sum>=4){img.add("DEXA");img.add("Bioimpedância");lab.add("IGF-1");lab.add("Testosterona");}
+    if(s.id==="phq9"){ if(sum>=10) enc.add("Avaliação psiquiátrica ou psicológica"); if((arr[8]||0)>0) enc.add("Avaliação de risco imediata (item 9 do PHQ-9)"); }
+    if(s.id==="gad7"&&sum>=10) enc.add("Avaliação psiquiátrica ou psicológica");
+    if(s.id==="adam"&&s.band(arr)[0]==="alert"){["Testosterona total e livre","SHBG","LH","FSH","DHEA-S"].forEach(x=>lab.add(x));}
+    if(s.id==="mrs"&&sum>=9){["Estradiol","FSH","Progesterona"].forEach(x=>lab.add(x));img.add("Densitometria óssea");img.add("Mamografia");}
+  });
+  return {lab:[...lab],img:[...img],enc:[...enc]};
+}
+
+function imecIndex(){
+  let sum=0,max=0;
+  DOMINIOS.forEach(d=>{const s=domScore(d);sum+=s.sum;max+=s.max;});
+  const pct=max? Math.round(sum/max*100):0;
+  let zona,cor;
+  if(pct<=20){zona="Verde — Excelente";cor=getC("--ok");}
+  else if(pct<=40){zona="Azul — Atenção";cor="#3E6EA8";}
+  else if(pct<=60){zona="Amarela — Risco moderado";cor="#C9B23C";}
+  else if(pct<=80){zona="Laranja — Alto risco";cor=getC("--warn");}
+  else {zona="Vermelha — Intervenção intensiva";cor=getC("--alert");}
+  return {pct,zona,cor};
+}
+function getC(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+/* ---------- resultado ---------- */
+$("#btnScore").addEventListener("click",()=>{buildResult();show("result");});
+$("#btnEdit").addEventListener("click",()=>{buildForm();show("form");});
+$("#btnNew").addEventListener("click",()=>{state={paciente:{},resp:{}};["pNome","pId","pIdade"].forEach(i=>$("#"+i).value="");$("#pSexo").value="";localStorage.removeItem(KEY+"_draft");show("start");});
+
+function buildResult(){
+  $("#resTitle").textContent="IMEC SCORE — "+state.paciente.nome;
+  $("#resSub").textContent=state.paciente.data+(state.paciente.id?" · "+state.paciente.id:"")+" · "+(state.paciente.sexo==="F"?"feminino":"masculino");
+  const body=$("#resBody");body.innerHTML="";
+  const idx=imecIndex();
+
+  // índice
+  const ic=document.createElement("div");ic.className="card indexcard";
+  ic.innerHTML=`<div class="eyebrow">Índice provisório de carga sintomática</div>
+    <div class="zonebig" style="color:${idx.cor}">${idx.pct}<span style="font-size:1.2rem;color:var(--soft)">/100</span></div>
+    <div class="zonelabel" style="background:${idx.cor}22;color:${idx.cor}">${idx.zona}</div>
+    <div class="gauge"><div class="mark" style="margin-left:calc(${idx.pct}% - 1px)"></div></div>
+    <p class="provisional">Índice de triagem, não validado. Serve para priorizar a investigação. Os pesos devem ser calibrados com a coorte da clínica antes de virar escore oficial.</p>`;
+  body.appendChild(ic);
+
+  // domínios
+  const dc=document.createElement("div");dc.className="card";dc.innerHTML=`<h3>Domínios</h3>`;
+  DOMINIOS.forEach(d=>{
+    const s=domScore(d);const pct=Math.round(s.sum/s.max*100);
+    const row=document.createElement("div");row.className="dom";
+    const badge=s.flag==="ok"?"":(s.flag==="alert"?'<span class="modbadge alert">prioritário</span>':'<span class="modbadge warn">atenção</span>');
+    row.innerHTML=`<div class="dhead"><span>${d.nome}</span><span>${s.sum}/${s.max} ${badge}</span></div><div class="bar"><i class="${s.flag}" style="width:${Math.max(3,pct)}%"></i></div>`;
+    dc.appendChild(row);
+  });
+  // risco
+  const riscoN=(state.resp[RISCO.id]||[]).reduce((a,b)=>a+(b||0),0);
+  const rrow=document.createElement("div");rrow.className="dom";
+  const rbadge=riscoN>=2?'<span class="modbadge alert">prioritário</span>':(riscoN>=1?'<span class="modbadge warn">atenção</span>':'');
+  rrow.innerHTML=`<div class="dhead"><span>${RISCO.nome}</span><span>${riscoN}/5 fatores ${rbadge}</span></div><div class="bar"><i class="${riscoN>=2?'alert':(riscoN>=1?'warn':'ok')}" style="width:${Math.max(3,riscoN/5*100)}%"></i></div>`;
+  dc.appendChild(rrow);
+  body.appendChild(dc);
+
+  // escalas
+  const sca=document.createElement("div");sca.className="card";sca.innerHTML=`<h3>Escalas validadas</h3>`;
+  let phqItem9=0;
+  scalesFor(state.paciente.sexo).forEach(s=>{
+    const arr=state.resp[s.id]||[];const sum=arr.reduce((a,b)=>a+(b||0),0);
+    const band = s.custom? s.band(arr) : s.band(sum);
+    const valTxt = s.custom? band[1] : `${sum}/${s.max}`;
+    const line=document.createElement("div");line.className="scaleline";
+    line.innerHTML=`<span>${s.nome}</span><span><span class="band ${band[0]}">${band[1]}</span> &nbsp;${s.custom?"":sum+"/"+s.max}</span>`;
+    sca.appendChild(line);
+    if(s.id==="phq9")phqItem9=arr[8]||0;
+  });
+  if(phqItem9>0){const fb=document.createElement("div");fb.className="flagbox";fb.innerHTML=`<strong>Atenção — item 9 do PHQ-9 positivo.</strong> O paciente assinalou pensamentos de morte ou de se ferir. Avaliação de risco imediata pelo profissional.`;sca.appendChild(fb);}
+  body.appendChild(sca);
+
+  // workup
+  const w=computeWorkup();
+  const wc=document.createElement("div");wc.className="card";
+  let html=`<h3>Workup sugerido</h3><p class="hint">Gerado a partir dos domínios sinalizados e das escalas. Sugestão de investigação, sempre sujeita ao julgamento clínico.</p>`;
+  if(w.lab.length+w.img.length+w.enc.length===0){ html+=`<p>Nenhuma investigação adicional disparada pela triagem. Manter o laboratório de rotina e a imagem base do IMEC 3.</p>`; }
+  else{
+    html+=`<div class="workup">`;
+    if(w.lab.length)html+=`<h4>Laboratório direcionado</h4><ul>${w.lab.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    if(w.img.length)html+=`<h4>Imagem</h4><ul>${w.img.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    if(w.enc.length)html+=`<h4>Encaminhamentos e exames</h4><ul>${w.enc.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    html+=`</div>`;
+  }
+  html+=`<p class="hint" style="margin-top:10px">Base de todos: laboratório de rotina IMEC 3, DEXA corporal total e ultrassom abdominal. Calculadoras automáticas: ASCVD, FINDRISC, FLI.</p>`;
+  wc.innerHTML=html;body.appendChild(wc);
+}
+
+/* ---------- salvar / exportar ---------- */
+$("#btnSave").addEventListener("click",()=>{
+  const idx=imecIndex();const w=computeWorkup();
+  const dom={};DOMINIOS.forEach(d=>dom[d.id]=domScore(d).sum);
+  dom.d10_fatores=(state.resp[RISCO.id]||[]).reduce((a,b)=>a+(b||0),0);
+  const esc={};scalesFor(state.paciente.sexo).forEach(s=>{const arr=state.resp[s.id]||[];esc[s.id]=arr.reduce((a,b)=>a+(b||0),0);});
+  const rec={salvoEm:new Date().toISOString(),paciente:state.paciente,indice:idx.pct,zona:idx.zona,dominios:dom,escalas:esc,resp:state.resp,workup:w};
+  const a=getRecs();a.push(rec);setRecs(a);localStorage.removeItem(KEY+"_draft");toast("Registro salvo.");
+});
+$("#btnPrint").addEventListener("click",()=>window.print());
+
+function renderSaved(){
+  const a=getRecs();const l=$("#savedList");
+  if(!a.length){l.innerHTML=`<p class="hint">Nenhum registro salvo.</p>`;return;}
+  l.innerHTML="";
+  a.slice().reverse().forEach((rec,ri)=>{
+    const idx=a.length-1-ri;const div=document.createElement("div");div.className="rec";
+    div.innerHTML=`<div><strong>${rec.paciente.nome}</strong> — índice ${rec.indice}/100<br><small>${rec.paciente.data} · ${rec.zona}</small></div>`;
+    const del=document.createElement("button");del.className="linkbtn no-print";del.textContent="excluir";
+    del.addEventListener("click",()=>{const x=getRecs();x.splice(idx,1);setRecs(x);renderSaved();});
+    div.appendChild(del);l.appendChild(div);
+  });
+}
+function dl(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+$("#btnJson").addEventListener("click",()=>{const a=getRecs();if(!a.length){toast("Nada para exportar.");return;}dl(`imec_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(a,null,2),"application/json");});
+$("#btnCsv").addEventListener("click",()=>{
+  const a=getRecs();if(!a.length){toast("Nada para exportar.");return;}
+  const cols=["salvo_em","nome","codigo","idade","sexo","data","indice","zona","d1","d2","d3","d4","d5","d6","d7","d8","d9","d10_fatores","phq9","gad7","epworth","sarcf","adam","mrs"];
+  const esc=v=>{if(v==null)v="";v=String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const rows=[cols.join(",")];
+  a.forEach(r=>{const d=r.dominios||{},e=r.escalas||{};
+    rows.push([r.salvoEm,r.paciente.nome,r.paciente.id,r.paciente.idade,r.paciente.sexo,r.paciente.data,r.indice,r.zona,
+      d.d1,d.d2,d.d3,d.d4,d.d5,d.d6,d.d7,d.d8,d.d9,d.d10_fatores,e.phq9??"",e.gad7??"",e.epworth??"",e.sarcf??"",e.adam??"",e.mrs??""].map(esc).join(","));
+  });
+  dl(`imec_${new Date().toISOString().slice(0,10)}.csv`,"\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");
+});
+$("#btnClear").addEventListener("click",()=>{if(confirm("Apagar todos os registros salvos neste dispositivo?")){setRecs([]);renderSaved();toast("Apagado.");}});
+
+show("start");
+</script>
+</body>
+</html>
